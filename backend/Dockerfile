@@ -1,21 +1,19 @@
-# 使用 JDK 21 作为基础镜像（你本地是25，但21在服务器上更稳）
-FROM eclipse-temurin:21-jre-alpine
+# 第一阶段：使用 Maven 镜像编译代码
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+# 拷贝 pom.xml 和源码
+COPY pom.xml .
+COPY src ./src
+# 执行 Maven 编译打包，跳过测试
+RUN mvn clean package -DskipTests
 
-# 设置时区和编码
+# 第二阶段：运行环境
+FROM eclipse-temurin:21-jre-alpine
 ENV TZ=Asia/Shanghai
 ENV LANG=C.UTF-8
-
-# 工作目录
 WORKDIR /app
-
-# 拷贝 Maven 打包生成的 jar 包
-COPY target/cleaning-backend-0.0.1-SNAPSHOT.jar app.jar
-
-# 限制 JVM 内存（非常重要，防止 2G 服务器撑爆）
+# 从第一阶段镜像中拷贝编译好的 jar 包
+COPY --from=build /app/target/*.jar app.jar
 ENV JAVA_OPTS="-Xms256m -Xmx512m"
-
-# 暴露端口
 EXPOSE 8090
-
-# 启动命令
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
