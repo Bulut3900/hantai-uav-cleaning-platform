@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # 1. MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: hantai-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: han_tai_cleaning
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # 2. Redis 缓存
+  redis:
+    image: redis:7.0
+    container_name: hantai-redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  # 3. EMQX (MQTT)
+  emqx:
+    image: emqx/emqx:5.4.0
+    container_name: hantai-emqx
+    restart: always
+    ports:
+      - "1883:1883"       # 设备连接端口
+      - "18083:18083"     # 控制台面板
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # 4. SRS 流媒体服务器
+  srs:
+    image: ossrs/srs:5
+    container_name: hantai-srs
+    restart: always
+    ports:
+      - "1935:1935"       # 推流端口
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  # 5. Spring Boot 后端
+  backend:
+    build: ./backend
+    container_name: hantai-backend
+    restart: always
+    environment:
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - MQTT_BROKER=tcp://emqx:1883
+      - DASHSCOPE_API_KEY=你的真实API_KEY填这里
+    depends_on:
+      - mysql
+      - redis
+      - emqx
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # 6. Nginx 前端
+  frontend:
+    build: ./frontend
+    container_name: hantai-frontend
+    restart: always
+    ports:
+      - "80:80"           # 网站访问端口
+    depends_on:
+      - backend
+      - srs
+
+volumes:
+  mysql_data:
+  redis_data:
