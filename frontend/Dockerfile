@@ -1,9 +1,15 @@
 # 第一阶段：编译 Vue 代码
 FROM node:20-alpine AS build-stage
 WORKDIR /app
-COPY package*.json ./
+
+# 【修改这里】：加上 cleaning-frontend/ 前缀
+COPY cleaning-frontend/package*.json ./
+
 RUN npm install --registry=https://registry.npmmirror.com
-COPY . .
+
+# 【修改这里】：把前端源码拷进去
+COPY cleaning-frontend/ .
+
 RUN npm run build
 
 # 第二阶段：用 Nginx 托管打包后的静态文件
