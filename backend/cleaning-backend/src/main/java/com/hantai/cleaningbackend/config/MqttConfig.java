@@ -18,7 +18,7 @@ import org.springframework.messaging.MessageChannel;
 public class MqttConfig {
 
     // 你的虚拟机 IP
-    private static final String BROKER_URL = "tcp://192.168.233.133:1883";
+    private static final String BROKER_URL = System.getenv().getOrDefault("MQTT_BROKER", "tcp://127.0.0.1:1883");
     private static final String CLIENT_ID = "han_tai_backend_" + System.currentTimeMillis();
 
     @Bean

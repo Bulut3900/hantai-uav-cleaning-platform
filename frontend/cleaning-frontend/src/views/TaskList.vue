@@ -146,8 +146,8 @@ const fetchData = async () => {
   loading.value = true
   try {
     const [taskRes, statsRes] = await Promise.all([
-      axios.get('http://localhost:8090/api/task/list'),
-      axios.get('http://localhost:8090/api/task/stats')
+      axios.get('/api/task/list'),
+      axios.get('/api/task/stats')
     ])
     if (taskRes.data.code === 200) tasks.value = taskRes.data.data || []
     if (statsRes.data.code === 200) stats.value = statsRes.data.data || {}
@@ -161,7 +161,7 @@ const fetchData = async () => {
 // 获取设备列表（只保留空闲的）
 const fetchDrones = async () => {
   try {
-    const res = await axios.get('http://localhost:8090/api/drone/list')
+    const res = await axios.get('/api/drone/list')
     if (res.data.code === 200) {
       drones.value = res.data.data.filter(d => d.status === 'IDLE')
     }
@@ -179,7 +179,7 @@ const submitCreate = async () => {
   if (!createForm.buildingName || !createForm.clientName) return ElMessage.warning('必填项不能为空')
   submitting.value = true
   try {
-    await axios.post('http://localhost:8090/api/task', createForm)
+    await axios.post('/api/task', createForm)
     ElMessage.success('创建成功')
     createVisible.value = false
     fetchData()
@@ -207,7 +207,7 @@ const submitComplete = async () => {
   
   submitting.value = true
   try {
-    const res = await axios.post('http://localhost:8090/api/work-record/complete', workForm)
+    const res = await axios.post('/api/work-record/complete', workForm)
     if (res.data.code === 200) {
       ElMessage.success('数据已保存，任务结单')
       completeVisible.value = false

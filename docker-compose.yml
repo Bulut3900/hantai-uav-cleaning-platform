@@ -44,12 +44,15 @@ services:
           memory: 512M
 
   # 4. SRS 流媒体服务器
-  srs:
+    srs:
     image: ossrs/srs:5
     container_name: hantai-srs
     restart: always
     ports:
-      - "1935:1935"       # 推流端口
+      - "1935:1935"       # 暴露给无人机推流
+      - "8000:8000/udp"   # WebRTC 必须的 UDP 端口
+    environment:
+      - CANDIDATE=47.108.72.183  # 【核心】把这里换成你阿里云的公网 IP
     deploy:
       resources:
         limits:

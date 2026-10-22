@@ -201,8 +201,8 @@ const fetchAllData = async () => {
   loading.value = true
   try {
     const [historyRes, latestRes, droneRes] = await Promise.all([
-      axios.get('http://localhost:8090/api/telemetry/list'),
-      axios.get('http://localhost:8090/api/telemetry/latest'),
+      axios.get('/api/telemetry/list'),
+      axios.get('/api/telemetry/latest'),
       axios.get('/api/drone/list')
     ])
 

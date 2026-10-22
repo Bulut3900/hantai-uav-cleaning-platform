@@ -103,7 +103,7 @@ const getStatusText = (s) => ({
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await axios.get('http://localhost:8090/api/drone/list')
+    const res = await axios.get('/api/drone/list')
     if (res.data.code === 200) drones.value = res.data.data
   } finally {
     loading.value = false
@@ -112,7 +112,7 @@ const fetchData = async () => {
 
 const submit = async () => {
   if (!form.sn || !form.model) return ElMessage.warning('必填项不能为空')
-  await axios.post('http://localhost:8090/api/drone', form)
+  await axios.post('/api/drone', form)
   ElMessage.success('设备录入成功')
   dialogVisible.value = false
   form.sn = ''
@@ -125,7 +125,7 @@ const openAiAnalyze = async (row) => {
   healthReport.value = null
   analyzing.value = true
   try {
-    const res = await axios.post(`http://localhost:8090/api/drone/${row.id}/analyze`)
+    const res = await axios.post(`/api/drone/${row.id}/analyze`)
     if (res.data.code === 200) {
       // 清理大模型可能返回的 Markdown 标记 (```json ... ```)
       let jsonStr = res.data.data

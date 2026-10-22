@@ -93,8 +93,8 @@ const fetchData = async () => {
   loading.value = true
   try {
     const [recordRes, taskRes] = await Promise.all([
-      axios.get('http://localhost:8090/api/work-record/list'),
-      axios.get('http://localhost:8090/api/task/list')
+      axios.get('/api/work-record/list'),
+      axios.get('/api/task/list')
     ])
     if (taskRes.data.code === 200) taskOptions.value = taskRes.data.data || []
     if (recordRes.data.code === 200) {
@@ -122,7 +122,7 @@ const openAnalysis = async (row) => {
   currentAnalysis.value = null
   analyzing.value = true
   try {
-    const res = await axios.post(`http://localhost:8090/api/work-record/${row.id}/analyze`)
+    const res = await axios.post(`/api/work-record/${row.id}/analyze`)
     if (res.data.code === 200) {
       const parsed = JSON.parse(res.data.data)
       currentAnalysis.value = parsed
