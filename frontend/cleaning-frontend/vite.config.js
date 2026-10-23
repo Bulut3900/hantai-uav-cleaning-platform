@@ -12,13 +12,13 @@ export default defineConfig(({ mode }) => {
         // 后端接口代理
         '/api': {
           // 本地开发时，代理到本地的后端
-          target: env.VITE_API_TARGET || 'http://localhost:8090',
+          target: env.VITE_API_TARGET ,
           changeOrigin: true
         },
         // 视频流代理
         '/live': {
           // 本地开发时，代理到你虚拟机的 SRS
-          target: env.VITE_SRS_TARGET || 'http://192.168.233.133:8088',
+          target: env.VITE_SRS_TARGET ,
           changeOrigin: true
         }
       }

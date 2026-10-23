@@ -10,7 +10,7 @@ import { ElMessage } from 'element-plus'
 // 【核心修改】：全局配置 axios
 // 把所有请求的 baseURL 变成相对路径
 // ==========================================
-axios.defaults.baseURL = '/api' 
+axios.defaults.baseURL = '/' 
 // 设置超时时间，防止后端冷启动时直接报错
 axios.defaults.timeout = 10000 
 
