@@ -1,3 +1,6 @@
+-- 强制设置客户端字符集为 utf8mb4
+SET NAMES utf8mb4;
+
 -- 1. 创建数据库（如果不存在）
 CREATE DATABASE IF NOT EXISTS han_tai_cleaning DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
