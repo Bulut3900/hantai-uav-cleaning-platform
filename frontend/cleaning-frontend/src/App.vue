@@ -43,8 +43,11 @@ const fetchTasks = async () => {
       ElMessage.error(res.data.message || '获取数据失败')
     }
   } catch (error) {
-    ElMessage.error('无法连接到后端服务')
-    console.error(error)
+      console.warn('首次加载数据可能超时，稍后重试', error)
+      // 如果你想用户无感知，就不弹窗，或者改成 setTimeout 延时重试一次
+      setTimeout(() => {
+      fetchData() // 延迟 2 秒后偷偷重试一次
+    }, 2000)
   } finally {
     loading.value = false
   }

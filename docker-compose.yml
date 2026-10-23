@@ -51,7 +51,7 @@ services:
       - "1935:1935"
       - "8000:8000/udp"
     environment:
-      - CANDIDATE=47.108.72.183
+      - CANDIDATE=8.137.19.202
     deploy:
       resources:
         limits:
