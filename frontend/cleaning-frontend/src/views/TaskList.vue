@@ -69,6 +69,13 @@
         <el-form-item label="预估面积"><el-input-number v-model="createForm.areaSqm" :min="0" style="width: 100%" /></el-form-item>
         <el-form-item label="计划日期"><el-date-picker v-model="createForm.scheduledDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" /></el-form-item>
         <el-form-item label="飞手"><el-input v-model="createForm.pilotName" /></el-form-item>
+        
+        <!-- 【新增】预分配设备 -->
+        <el-form-item label="指派设备">
+          <el-select v-model="createForm.droneSn" placeholder="可不选，结单时再定" clearable style="width: 100%">
+            <el-option v-for="d in droneOptions" :key="d.sn" :label="`${d.sn} (${d.model})`" :value="d.sn" />
+          </el-select>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="createVisible = false">取消</el-button>
@@ -79,6 +86,12 @@
     <!-- 录入实际数据弹窗 -->
     <el-dialog v-model="completeVisible" title="录入实际作业数据" width="500px" :style="{ maxWidth: '90vw' }">
       <el-form :model="workForm" label-width="90px" size="default">
+        <!-- 【新增】选择作业设备 -->
+        <el-form-item label="使用设备" required>
+          <el-select v-model="workForm.droneSn" placeholder="请选择作业无人机" style="width: 100%">
+            <el-option v-for="d in droneOptions" :key="d.sn" :label="`${d.sn} (${d.model})`" :value="d.sn" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="清洗面积" required><el-input-number v-model="workForm.areaCleaned" :min="0" style="width: 100%" /></el-form-item>
         <el-form-item label="用时(分钟)" required><el-input-number v-model="workForm.durationMin" :min="1" style="width: 100%" /></el-form-item>
         <el-form-item label="水压(MPa)"><el-input-number v-model="workForm.waterPressure" :min="0" :precision="1" style="width: 100%" /></el-form-item>
@@ -99,15 +112,16 @@ import { ElMessage } from 'element-plus'
 
 const tasks = ref([])
 const stats = ref({})
+const droneOptions = ref([]) // 存储设备列表
 const loading = ref(false)
 const submitting = ref(false)
 
 const createVisible = ref(false)
-const createForm = reactive({ buildingName: '', clientName: '', cleanType: '幕墙', areaSqm: 1000, scheduledDate: '', pilotName: '' })
+const createForm = reactive({ buildingName: '', clientName: '', cleanType: '幕墙', areaSqm: 1000, scheduledDate: '', pilotName: '', droneSn: '' })
 
 const completeVisible = ref(false)
 const currentTask = ref({})
-const workForm = reactive({ id: null, areaCleaned: 1000, durationMin: 60, waterPressure: 20, issues: '' })
+const workForm = reactive({ id: null, droneSn: '', areaCleaned: 1000, durationMin: 60, waterPressure: 20, issues: '' })
 
 const getStatusType = (s) => ({ PENDING: 'info', DONE: 'success' }[s] || 'info')
 const getStatusText = (s) => ({ PENDING: '待执行', DONE: '已完成' }[s] || s)
@@ -115,12 +129,16 @@ const getStatusText = (s) => ({ PENDING: '待执行', DONE: '已完成' }[s] || 
 const fetchData = async () => {
   loading.value = true
   try {
-    const [taskRes, statsRes] = await Promise.all([
+    const [taskRes, statsRes, droneRes] = await Promise.all([
       axios.get('/api/task/list'),
-      axios.get('/api/task/stats')
+      axios.get('/api/task/stats'),
+      axios.get('/api/drone/list') // 拉取设备列表
     ])
     if (taskRes.data.code === 200) tasks.value = taskRes.data.data || []
     if (statsRes.data.code === 200) stats.value = statsRes.data.data || {}
+    if (droneRes.data.code === 200) {
+      droneOptions.value = droneRes.data.data || []
+    }
   } catch (error) {
     ElMessage.error('无法加载数据')
   } finally {
@@ -129,7 +147,7 @@ const fetchData = async () => {
 }
 
 const openCreateDialog = () => {
-  Object.assign(createForm, { buildingName: '', clientName: '', cleanType: '幕墙', areaSqm: 1000, scheduledDate: '', pilotName: '' })
+  Object.assign(createForm, { buildingName: '', clientName: '', cleanType: '幕墙', areaSqm: 1000, scheduledDate: '', pilotName: '', droneSn: '' })
   createVisible.value = true
 }
 
@@ -148,6 +166,7 @@ const openCompleteDialog = (row) => {
   currentTask.value = row
   Object.assign(workForm, {
     id: Number(row.remark),
+    droneSn: row.droneSn || '', // 优先带出任务预分配的设备
     areaCleaned: row.areaSqm || 1000,
     durationMin: 60,
     waterPressure: 20,
@@ -157,6 +176,7 @@ const openCompleteDialog = (row) => {
 }
 
 const submitComplete = async () => {
+  if (!workForm.droneSn) return ElMessage.warning('请选择作业设备')
   submitting.value = true
   try {
     await axios.post('/api/work-record/complete', workForm)
